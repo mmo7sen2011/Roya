@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مؤسسة الأسد ستيل — مشروع شركة رؤية (مراحل التنفيذ)</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --ink: #18202c;
+      --muted: #5a6678;
+      --line: #dde2ea;
+      --accent: #0f5c8e;
+      --accent-soft: #e6f1f8;
+      --steel: #68768a;
+      --ok: #1b7a4b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100dvh;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid #c7dfef;
+    }
+    .badge.warn {
+      background: #fff4e5;
+      color: #8a4b08;
+      border-color: #f3d2a2;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(340px, 56dvh) auto;
+      }
+    }
+
+    .stage-wrap {
+      position: relative;
+      background: linear-gradient(180deg, #fafbfc 0%, #eef1f5 100%);
+      overflow: hidden;
+      min-height: 320px;
+    }
+
+    #sceneCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #sceneCanvas:active { cursor: grabbing; }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-card {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      max-width: 440px;
+    }
+    .hud-card .kicker {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .hud-card .title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .hud-card .desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .cam-bar {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .cam-bar button {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cam-bar button:hover,
+    .cam-bar button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    @media (max-width: 900px) {
+      aside {
+        border-right: none;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    .section {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    button.btn {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .stages-list {
+      display: grid;
+      gap: 6px;
+    }
+    .stage-item {
+      text-align: right;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stage-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .stage-item .num {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .stage-item .name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .joints-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .joint-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .joint-card strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+
+    footer {
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      padding: 8px 16px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>مؤسسة الأسد ستيل — مشروع شركة رؤية</h1>
+        <p>هنجر معدني (18 باكية، سقف مائل، بوابة طريق) — عرض تفاعلي لمراحل التنفيذ والوصلات</p>
+      </div>
+      <div class="status-row">
+        <span class="badge" id="engineBadge">جاري التحميل...</span>
+        <span class="badge" id="stageBadge">المرحلة 1 / 8</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-wrap">
+        <canvas id="sceneCanvas"></canvas>
+
+        <div class="hud-top">
+          <div class="hud-card">
+            <div class="kicker" id="hudKicker">المرحلة 1 من 8</div>
+            <div class="title" id="hudTitle">تحديد الموقع والبوابة</div>
+            <div class="desc" id="hudDesc">ضبط حدود الأرض ومحور الدخول الرئيسي مع ترك واجهة البوابة خالية من التدعيمات القطرية.</div>
+          </div>
+        </div>
+
+        <div class="cam-bar">
+          <button type="button" data-cam="overview" class="active">منظور عام</button>
+          <button type="button" data-cam="gate">البوابة</button>
+          <button type="button" data-cam="base">قاعدة العمود</button>
+          <button type="button" data-cam="gutter">المجرى والصاج</button>
+        </div>
+      </section>
+
+      <aside>
+        <div class="section">
+          <h2>التحكم في العرض</h2>
+          <div class="controls-row">
+            <button type="button" class="btn primary" id="playBtn">▶ تشغيل</button>
+            <button type="button" class="btn" id="prevBtn">السابق</button>
+            <button type="button" class="btn" id="nextBtn">التالي</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>مراحل التنفيذ (8 مراحل)</h2>
+          <div class="stages-list" id="stagesList"></div>
+        </div>
+
+        <div class="section">
+          <h2>تجميعات الوصلات الأساسية</h2>
+          <div class="joints-grid">
+            <div class="joint-card">
+              <strong>1. قاعدة العمود</strong>
+              Base Plate + Anchor Bolts مثبتة على الزهرة الخرسانية.
+            </div>
+            <div class="joint-card">
+              <strong>2. رأس العمود</strong>
+              ربط عمود HEA مع الجمالون المائل بصواميل عالية المقاومة.
+            </div>
+            <div class="joint-card">
+              <strong>3. العلب (Purlins)</strong>
+              توزيع منتظم أعلى الجمالونات لحمل ألواح التغطية.
+            </div>
+            <div class="joint-card">
+              <strong>4. الصاج والمجرى</strong>
+              ساندويتش بانل بمسامير وردة مطاطية ومجرى صرف جانبي.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <span>اسحب للفّ • قرّب/ابعِد بعجلة الماوس أو بإصبعين • اضغط مزدوج لإعادة الضبط</span>
+      <span>نسخة مستقلة تدعم الوضع الاحتياطي التلقائي</span>
+    </footer>
+  </div>
+
+  <script>
+    const STAGES = [
+      { title: "تحديد الموقع والبوابة", desc: "ضبط حدود الأرض ومحور الدخول مع الإبقاء على واجهة البوابة مفتوحة بدون Bracing." },
+      { title: "القواعد الخرسانية والأشاير", desc: "صب القواعد والزهرات الخرسانية وتثبيت Anchor Bolts بدقة المناسيب." },
+      { title: "أعمدة الصلب HEA", desc: "نصب الأعمدة الرئيسية على 18 باكية مع وزن الرأسية والشاقولية." },
+      { title: "التدعيم القطري (Bracing)", desc: "تركيب شدادات الاتزان الجانبي والخلفي مع استثناء واجهة البوابة." },
+      { title: "الجمالونات المائلة (Trusses)", desc: "رفع وتركيب الجمالونات لتشكيل الميل التصميمي للهنجر." },
+      { title: "العلب والمدادات (Purlins)", desc: "تثبيت العلب العرضية على مسافات متساوية لتوزيع الأحمال." },
+      { title: "ألواح الساندويتش بانل", desc: "تركيب تغطية السقف العازلة وتثبيتها بمسامير ذات وردة مطاطية." },
+      { title: "مجرى الصرف والتشطيب", desc: "تركيب مجرى تصريف مياه الأمطار على الجانب المنخفض ومراجعة الوصلات." }
+    ];
+
+    const CAM_PRESETS = {
+      overview: { yaw: 0.72, pitch: 0.44, dist: 56, target: [0, 3.2, 0] },
+      gate:     { yaw: 0.12, pitch: 0.24, dist: 28, target: [0, 3.0, 15] },
+      base:     { yaw: 1.15, pitch: 0.22, dist: 16, target: [-11, 1.0, 6] },
+      gutter:   { yaw: -1.1, pitch: 0.32, dist: 26, target: [11.5, 5.2, 0] }
+    };
+
+    const state = {
+      stage: 0,
+      playing: false,
+      playTimer: 0,
+      yaw: CAM_PRESETS.overview.yaw,
+      pitch: CAM_PRESETS.overview.pitch,
+      dist: CAM_PRESETS.overview.dist,
+      target: [...CAM_PRESETS.overview.target],
+      desired: { ...CAM_PRESETS.overview, target: [...CAM_PRESETS.overview.target] },
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
+
+    const canvas = document.getElementById("sceneCanvas");
+    const stagesList = document.getElementById("stagesList");
+    const hudKicker = document.getElementById("hudKicker");
+    const hudTitle = document.getElementById("hudTitle");
+    const hudDesc = document.getElementById("hudDesc");
+    const stageBadge = document.getElementById("stageBadge");
+    const engineBadge = document.getElementById("engineBadge");
+    const playBtn = document.getElementById("playBtn");
+
+    function renderStagesUI() {
+      stagesList.innerHTML = "";
+      STAGES.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stage-item" + (idx === state.stage ? " active" : "");
+        btn.innerHTML = `<span class="num">المرحلة ${idx + 1}</span><span class="name">${s.title}</span>`;
+        btn.onclick = () => setStage(idx);
+        stagesList.appendChild(btn);
+      });
+    }
+
+    function setStage(idx) {
+      state.stage = (idx + STAGES.length) % STAGES.length;
+      const s = STAGES[state.stage];
+      hudKicker.textContent = `المرحلة ${state.stage + 1} من 8`;
+      hudTitle.textContent = s.title;
+      hudDesc.textContent = s.desc;
+      stageBadge.textContent = `المرحلة ${state.stage + 1} / 8`;
+      renderStagesUI();
+      rebuildSceneStage();
+    }
+
+    function setCameraPreset(name) {
+      const p = CAM_PRESETS[name];
+      if (!p) return;
+      state.desired = { yaw: p.yaw, pitch: p.pitch, dist: p.dist, target: [...p.target] };
+      document.querySelectorAll(".cam-bar button").forEach(b => {
+        b.classList.toggle("active", b.dataset.cam === name);
+      });
+    }
+
+    document.querySelectorAll(".cam-bar button").forEach(b => {
+      b.addEventListener("click", () => setCameraPreset(b.dataset.cam));
+    });
+
+    playBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? "❚❚ إيقاف" : "▶ تشغيل";
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      state.playing = false;
+      playBtn.textContent = "▶ تشغيل";
+      setStage(state.stage - 1);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      state.playing = false;
+      playBtn.textContent = "▶ تشغيل";
+      setStage(state.stage + 1);
+    });
+
+    // Pointer & zoom interactions
+    canvas.addEventListener("pointerdown", (e) => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { state.dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      state.desired.yaw -= dx * 0.008;
+      state.desired.pitch = Math.max(0.08, Math.min(1.35, state.desired.pitch + dy * 0.006));
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      state.desired.dist = Math.max(11, Math.min(95, state.desired.dist + e.deltaY * 0.03));
+    }, { passive: false });
+    canvas.addEventListener("dblclick", () => setCameraPreset("overview"));
+
+    // --- Three.js with multi-CDN fallback + Canvas 2.5D fallback ---
+    const CDN_URLS = [
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+      "https://unpkg.com/three@0.160.0/build/three.min.js"
+    ];
+
+    let useThree = false;
+    let threeGroup = null;
+    let renderer, scene, camera;
+
+    function loadScript(url) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = url;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => reject(new Error("fail"));
+        setTimeout(() => reject(new Error("timeout")), 4500);
+        document.head.appendChild(s);
+      });
+    }
+
+    function initThree() {
+      const THREE = window.THREE;
+      if (!THREE || !canvas.getContext("webgl") && !canvas.getContext("webgl2")) return false;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf3f5f8);
+
+        camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xc8d0dc, 1.15);
+        scene.add(hemi);
+
+        const dir = new THREE.DirectionalLight(0xffffff, 1.35);
+        dir.position.set(28, 42, 30);
+        dir.castShadow = true;
+        scene.add(dir);
+
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(140, 140),
+          new THREE.MeshStandardMaterial({ color: 0xe6eaf0, roughness: 0.95 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        const grid = new THREE.GridHelper(90, 36, 0xb8c2d0, 0xd8dfe8);
+        grid.position.y = 0.02;
+        scene.add(grid);
+
+        threeGroup = new THREE.Group();
+        scene.add(threeGroup);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function buildThreeStage() {
+      const THREE = window.THREE;
+      while (threeGroup.children.length) threeGroup.remove(threeGroup.children[0]);
+
+      const st = state.stage;
+      const bays = 18;
+      const bayLen = 2.0;
+      const totalLen = bays * bayLen;
+      const halfW = 11.0;
+
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x4b5c72, metalness: 0.65, roughness: 0.35 });
+      const trussMat = new THREE.MeshStandardMaterial({ color: 0x0f5c8e, metalness: 0.45, roughness: 0.4 });
+      const footingMat = new THREE.MeshStandardMaterial({ color: 0xc9cfd6, roughness: 0.9 });
+      const panelMat = new THREE.MeshStandardMaterial({ color: 0xe7ecf2, metalness: 0.15, roughness: 0.55 });
+      const gutterMat = new THREE.MeshStandardMaterial({ color: 0x2c3e50, metalness: 0.7, roughness: 0.3 });
+
+      // Stage 1: Boundary & Gate markers
+      const borderMat = new THREE.LineBasicMaterial({ color: 0x0f5c8e });
+      const pts = [
+        new THREE.Vector3(-halfW - 1.2, 0.08, -totalLen / 2 - 1.2),
+        new THREE.Vector3(halfW + 1.2, 0.08, -totalLen / 2 - 1.2),
+        new THREE.Vector3(halfW + 1.2, 0.08, totalLen / 2 + 1.2),
+        new THREE.Vector3(-halfW - 1.2, 0.08, totalLen / 2 + 1.2),
+        new THREE.Vector3(-halfW - 1.2, 0.08, -totalLen / 2 - 1.2)
+      ];
+      threeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), borderMat));
+
+      // Gate pillars
+      [-4.2, 4.2].forEach(gx => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.2, 0.45), gutterMat);
+        post.position.set(gx, 2.1, totalLen / 2 + 0.4);
+        threeGroup.add(post);
+      });
+
+      if (st >= 1) {
+        // Stage 2: Footings
+        for (let i = 0; i <= bays; i++) {
+          const z = -totalLen / 2 + i * bayLen;
+          [-halfW, halfW].forEach(x => {
+            const f = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 1.1), footingMat);
+            f.position.set(x, 0.35, z);
+            f.castShadow = true;
+            threeGroup.add(f);
+          });
+        }
+      }
+
+      if (st >= 2) {
+        // Stage 3: HEA Columns
+        for (let i = 0; i <= bays; i++) {
+          const z = -totalLen / 2 + i * bayLen;
+          [-halfW, halfW].forEach((x, side) => {
+            const h = side === 0 ? 7.6 : 6.2;
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.36, h, 0.36), steelMat);
+            col.position.set(x, 0.7 + h / 2, z);
+            col.castShadow = true;
+            threeGroup.add(col);
+          });
+        }
+      }
+
+      if (st >= 3) {
+        // Stage 4: Bracing (sides & back only, leaving gate front clear)
+        const braceMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.4, roughness: 0.5 });
+        for (let i = 0; i < bays; i += 3) {
+          const z1 = -totalLen / 2 + i * bayLen;
+          const z2 = z1 + bayLen * 3;
+          [-halfW, halfW].forEach((x, side) => {
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, Math.hypot(bayLen * 3, 5.5), 8), braceMat);
+            bar.position.set(x + (side === 0 ? 0.22 : -0.22), 3.6, (z1 + z2) / 2);
+            bar.rotation.x = Math.atan2(5.5, bayLen * 3);
+            threeGroup.add(bar);
+          });
+        }
+      }
+
+      if (st >= 4) {
+        // Stage 5: Sloped Trusses
+        const span = halfW * 2;
+        const slopeAngle = Math.atan2(6.2 - 7.6, span);
+        for (let i = 0; i <= bays; i++) {
+          const z = -totalLen / 2 + i * bayLen;
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(span, 1.4), 0.42, 0.28), trussMat);
+          beam.position.set(0, 8.9, z);
+          beam.rotation.z = slopeAngle;
+          beam.castShadow = true;
+          threeGroup.add(beam);
+        }
+      }
+
+      if (st >= 5) {
+        // Stage 6: Purlins
+        const span = halfW * 2;
+        const slopeAngle = Math.atan2(6.2 - 7.6, span);
+        for (let p = -4; p <= 4; p++) {
+          const frac = (p + 4) / 8;
+          const x = -halfW + frac * span;
+          const y = 8.3 + frac * (6.2 - 7.6) + 0.85;
+          const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, totalLen + 0.4), steelMat);
+          purlin.position.set(x, y, 0);
+          purlin.rotation.z = slopeAngle;
+          threeGroup.add(purlin);
+        }
+      }
+
+      if (st >= 6) {
+        // Stage 7: Sandwich Panel Roof
+        const span = halfW * 2 + 1.2;
+        const slopeAngle = Math.atan2(6.2 - 7.6, halfW * 2);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(span, 0.18, totalLen + 0.8), panelMat);
+        roof.position.set(0, 9.25, 0);
+        roof.rotation.z = slopeAngle;
+        roof.castShadow = true;
+        threeGroup.add(roof);
+      }
+
+      if (st >= 7) {
+        // Stage 8: Drainage Gutter on low side
+        const gutter = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, totalLen + 0.9), gutterMat);
+        gutter.position.set(halfW + 0.55, 6.95, 0);
+        threeGroup.add(gutter);
+      }
+    }
+
+    // Fallback 2.5D Isometric Renderer
+    const ctx2d = canvas.getContext("2d");
+    function drawFallbackScene() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx2d.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.58;
+      const scale = Math.min(w, h) / 48 * (42 / state.dist);
+
+      function project(x, y, z) {
+        const cyaw = Math.cos(state.yaw), syaw = Math.sin(state.yaw);
+        const rx = x * cyaw - z * syaw;
+        const rz = x * syaw + z * cyaw;
+        const pitchFactor = 0.35 + state.pitch * 0.45;
+        return [
+          cx + rx * scale,
+          cy + (rz * pitchFactor - y * 1.15) * scale
+        ];
+      }
+
+      // Ground grid
+      ctx2d.strokeStyle = "#dce2ea";
+      ctx2d.lineWidth = 1;
+      for (let z = -18; z <= 18; z += 4) {
+        const [x1, y1] = project(-14, 0, z);
+        const [x2, y2] = project(14, 0, z);
+        ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+      }
+
+      const st = state.stage;
+      const bays = 9;
+      const halfW = 10;
+      const halfL = 16;
+
+      // Boundary
+      const corners = [[-halfW, -halfL], [halfW, -halfL], [halfW, halfL], [-halfW, halfL]];
+      ctx2d.strokeStyle = "#0f5c8e";
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      corners.forEach(([x, z], i) => {
+        const [px, py] = project(x, 0.05, z);
+        if (i === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+      });
+      ctx2d.closePath(); ctx2d.stroke();
+
+      for (let i = 0; i <= bays; i++) {
+        const z = -halfL + (i / bays) * halfL * 2;
+        [-halfW, halfW].forEach((x, side) => {
+          if (st >= 1) {
+            const [fx, fy] = project(x, 0.4, z);
+            ctx2d.fillStyle = "#adb7c4";
+            ctx2d.fillRect(fx - 4, fy - 4, 8, 8);
+          }
+          if (st >= 2) {
+            const colH = side === 0 ? 7.2 : 5.8;
+            const [bx, by] = project(x, 0.4, z);
+            const [tx, ty] = project(x, 0.4 + colH, z);
+            ctx2d.strokeStyle = "#4b5c72";
+            ctx2d.lineWidth = 3;
+            ctx2d.beginPath(); ctx2d.moveTo(bx, by); ctx2d.lineTo(tx, ty); ctx2d.stroke();
+          }
+        });
+
+        if (st >= 4) {
+          const [lx, ly] = project(-halfW, 7.6, z);
+          const [rx, ry] = project(halfW, 6.2, z);
+          ctx2d.strokeStyle = "#0f5c8e";
+          ctx2d.lineWidth = 2.5;
+          ctx2d.beginPath(); ctx2d.moveTo(lx, ly); ctx2d.lineTo(rx, ry); ctx2d.stroke();
+        }
+      }
+
+      if (st >= 6) {
+        const poly = [
+          project(-halfW - 0.6, 8.0, -halfL - 0.4),
+          project(halfW + 0.6, 6.6, -halfL - 0.4),
+          project(halfW + 0.6, 6.6, halfL + 0.4),
+          project(-halfW - 0.6, 8.0, halfL + 0.4)
+        ];
+        ctx2d.fillStyle = "rgba(226, 234, 244, 0.78)";
+        ctx2d.strokeStyle = "#68768a";
+        ctx2d.beginPath();
+        poly.forEach(([px, py], i) => i === 0 ? ctx2d.moveTo(px, py) : ctx2d.lineTo(px, py));
+        ctx2d.closePath(); ctx2d.fill(); ctx2d.stroke();
+      }
+
+      if (st >= 7) {
+        const [g1x, g1y] = project(halfW + 0.6, 6.5, -halfL - 0.4);
+        const [g2x, g2y] = project(halfW + 0.6, 6.5, halfL + 0.4);
+        ctx2d.strokeStyle = "#d97706";
+        ctx2d.lineWidth = 4;
+        ctx2d.beginPath(); ctx2d.moveTo(g1x, g1y); ctx2d.lineTo(g2x, g2y); ctx2d.stroke();
+      }
+    }
+
+    function rebuildSceneStage() {
+      if (useThree && threeGroup) buildThreeStage();
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      if (useThree && renderer && camera) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      } else {
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      if (state.playing) {
+        state.playTimer += dt;
+        state.desired.yaw += dt * 0.28;
+        if (state.playTimer > 3.6) {
+          state.playTimer = 0;
+          setStage(state.stage + 1);
+        }
+      }
+
+      state.yaw += (state.desired.yaw - state.yaw) * 0.12;
+      state.pitch += (state.desired.pitch - state.pitch) * 0.12;
+      state.dist += (state.desired.dist - state.dist) * 0.12;
+
+      if (useThree && renderer && camera) {
+        const [tx, ty, tz] = state.desired.target;
+        camera.position.set(
+          tx + Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist,
+          ty + Math.sin(state.pitch) * state.dist,
+          tz + Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist
+        );
+        camera.lookAt(tx, ty, tz);
+        renderer.render(scene, camera);
+      } else {
+        drawFallbackScene();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    (async function boot() {
+      renderStagesUI();
+      setStage(0);
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (const url of CDN_URLS) {
+        try {
+          await loadScript(url);
+          if (initThree()) {
+            useThree = true;
+            engineBadge.textContent = "محرك WebGL (3D)";
+            buildThreeStage();
+            break;
+          }
+        } catch (_) {}
+      }
+
+      if (!useThree) {
+        engineBadge.textContent = "وضع احتياطي سريع (2.5D)";
+        engineBadge.classList.add("warn");
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
